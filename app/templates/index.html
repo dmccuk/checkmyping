@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="add">
+  <form action="/targets" method="post" class="add-form">
+    <input name="label" placeholder="Label (e.g. My website)">
+    <input name="address" placeholder="https://example.com   or   example.com:443" required>
+    <button type="submit">Add &amp; check</button>
+  </form>
+  <p class="hint">Tip: enter a domain or URL (e.g. <code>google.com</code>) for an HTTP check, or <code>host:port</code> (e.g. <code>1.1.1.1:443</code>) for a TCP check.</p>
+</section>
+
+<section class="list">
+  <div class="list-head">
+    <h2>Monitored targets</h2>
+    {% if targets %}
+    <form action="/check-all" method="post"><button class="ghost">Check all</button></form>
+    {% endif %}
+  </div>
+
+  {% if not targets %}
+    <p class="empty">Nothing here yet — add your first target above ☝️</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr><th>Status</th><th>Target</th><th>Latency</th><th>Detail</th><th>Last checked</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for t in targets %}
+      <tr>
+        <td>
+          {% if t["last_ok"] == 1 %}<span class="badge up">UP</span>
+          {% elif t["last_ok"] == 0 %}<span class="badge down">DOWN</span>
+          {% else %}<span class="badge unknown">—</span>{% endif %}
+        </td>
+        <td>
+          <strong>{{ t["label"] }}</strong><br>
+          <span class="addr">{{ t["address"] }}</span>
+        </td>
+        <td>{% if t["last_latency_ms"] is not none %}{{ t["last_latency_ms"] }} ms{% else %}—{% endif %}</td>
+        <td>{{ t["last_status"] or "—" }}</td>
+        <td class="muted">{{ t["last_checked"] or "never" }}</td>
+        <td class="actions">
+          <form action="/targets/{{ t['id'] }}/check" method="post"><button class="mini">Check</button></form>
+          <form action="/targets/{{ t['id'] }}/delete" method="post"><button class="mini danger">✕</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}
